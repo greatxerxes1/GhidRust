@@ -12,7 +12,6 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      # تگ دقیق نسخه گیدرا در صفحه Releases گیت‌هاب (مثلاً Ghidra_11.2.1_build یا Ghidra_12.2_build)
       GHIDRA_RELEASE_TAG: Ghidra_11.2.1_build
 
     steps:
@@ -32,13 +31,13 @@ jobs:
 
       - name: Download and Extract Ghidra
         run: |
-          DOWNLOAD_URL=$(curl -s "https://github.com{GHIDRA_RELEASE_TAG}" | jq -r '.assets[] | select(.name | endswith(".zip")) | .browser_download_url')
+          API_URL="https://github.com"
+          DOWNLOAD_URL=$(curl -s "$API_URL" | jq -r '.assets[] | select(.name | endswith(".zip")) | .browser_download_url')
           echo "Downloading from: $DOWNLOAD_URL"
           curl -fL "$DOWNLOAD_URL" -o ghidra.zip
           unzip -q ghidra.zip -d /tmp/ghidra_extract
           mv /tmp/ghidra_extract/ghidra_* /tmp/ghidra
           rm ghidra.zip
-
 
       - name: Build GhidRust with Gradle
         run: |
