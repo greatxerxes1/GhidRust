@@ -32,17 +32,13 @@ jobs:
 
       - name: Download and Extract Ghidra
         run: |
-          # دریافت خودکار لینک دقیق فایل zip از API گیت‌هاب بدون نیاز به دانستن تاریخ فایل
-          DOWNLOAD_URL=$(curl -s "https://github.com{GHIDRA_RELEASE_TAG}" \
-
-            | jq -r '.assets[] | select(.name | endswith(".zip")) | .browser_download_url')
-          
+          DOWNLOAD_URL=$(curl -s "https://github.com{GHIDRA_RELEASE_TAG}" | jq -r '.assets[] | select(.name | endswith(".zip")) | .browser_download_url')
           echo "Downloading from: $DOWNLOAD_URL"
           curl -fL "$DOWNLOAD_URL" -o ghidra.zip
-          
           unzip -q ghidra.zip -d /tmp/ghidra_extract
           mv /tmp/ghidra_extract/ghidra_* /tmp/ghidra
           rm ghidra.zip
+
 
       - name: Build GhidRust with Gradle
         run: |
