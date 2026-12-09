@@ -13,6 +13,7 @@ jobs:
 
     env:
       GHIDRA_RELEASE_TAG: Ghidra_11.2.1_build
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
       - name: Checkout forked repository
@@ -31,10 +32,7 @@ jobs:
 
       - name: Download and Extract Ghidra
         run: |
-          API_URL="https://github.com"
-          DOWNLOAD_URL=$(curl -s "$API_URL" | jq -r '.assets[] | select(.name | endswith(".zip")) | .browser_download_url')
-          echo "Downloading from: $DOWNLOAD_URL"
-          curl -fL "$DOWNLOAD_URL" -o ghidra.zip
+          gh release download "$GHIDRA_RELEASE_TAG" -R NationalSecurityAgency/ghidra -p "*.zip" -O ghidra.zip
           unzip -q ghidra.zip -d /tmp/ghidra_extract
           mv /tmp/ghidra_extract/ghidra_* /tmp/ghidra
           rm ghidra.zip
