@@ -5,25 +5,24 @@ on:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
-  workflow_dispatch: # امکان اجرای دستی ورک‌فلو از تب Actions
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     env:
-      # در صورت نیاز می‌توانید نسخه و لینک گیدرا را تغییر دهید
-      GHIDRA_VERSION: 11.2.1_PUBLIC
-      GHIDRA_ZIP_URL: https://github.com
+      # تگ دقیق نسخه گیدرا در صفحه Releases گیت‌هاب (مثلاً Ghidra_11.2.1_build یا Ghidra_12.2_build)
+      GHIDRA_RELEASE_TAG: Ghidra_11.2.1_build
 
     steps:
       - name: Checkout forked repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
+          java-version: '21'
           distribution: 'temurin'
 
       - name: Setup Gradle
@@ -33,7 +32,14 @@ jobs:
 
       - name: Download and Extract Ghidra
         run: |
-          wget -q "$GHIDRA_ZIP_URL" -O ghidra.zip
+          # دریافت خودکار لینک دقیق فایل zip از API گیت‌هاب بدون نیاز به دانستن تاریخ فایل
+          DOWNLOAD_URL=$(curl -s "https://github.com{GHIDRA_RELEASE_TAG}" \
+
+            | jq -r '.assets[] | select(.name | endswith(".zip")) | .browser_download_url')
+          
+          echo "Downloading from: $DOWNLOAD_URL"
+          curl -fL "$DOWNLOAD_URL" -o ghidra.zip
+          
           unzip -q ghidra.zip -d /tmp/ghidra_extract
           mv /tmp/ghidra_extract/ghidra_* /tmp/ghidra
           rm ghidra.zip
